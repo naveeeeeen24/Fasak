@@ -1,0 +1,465 @@
+PODS:
+  - AHKNavigationController (1.3)
+  - AppAuth (1.4.0):
+    - AppAuth/Core (= 1.4.0)
+    - AppAuth/ExternalUserAgent (= 1.4.0)
+  - AppAuth/Core (1.4.0)
+  - AppAuth/ExternalUserAgent (1.4.0)
+  - Braintree/ApplePay (5.26.0):
+    - Braintree/Core
+  - Braintree/Card (5.26.0):
+    - Braintree/Core
+  - Braintree/Core (5.26.0)
+  - Braintree/PaymentFlow (5.26.0):
+    - Braintree/Core
+    - Braintree/PayPalDataCollector
+  - Braintree/PayPal (5.26.0):
+    - Braintree/Core
+    - Braintree/PayPalDataCollector
+  - Braintree/PayPalDataCollector (5.26.0)
+  - Braintree/ThreeDSecure (5.26.0):
+    - Braintree/Card
+    - Braintree/PaymentFlow
+  - Braintree/UnionPay (5.26.0):
+    - Braintree/Card
+  - Braintree/Venmo (5.26.0):
+    - Braintree/Core
+  - BraintreeDropIn (9.13.0):
+    - Braintree/ApplePay (~> 5.26)
+    - Braintree/Card (~> 5.26)
+    - Braintree/Core (~> 5.26)
+    - Braintree/PayPal (~> 5.26)
+    - Braintree/ThreeDSecure (~> 5.26)
+    - Braintree/UnionPay (~> 5.26)
+    - Braintree/Venmo (~> 5.26)
+  - CTAssetsPickerController (3.3.1):
+    - PureLayout (~> 3.0.0)
+  - DACircularProgress (2.3.1)
+  - EZRatingView (2.0.1)
+  - FBAEMKit (17.0.0):
+    - FBSDKCoreKit_Basics (= 17.0.0)
+  - FBSDKCoreKit (17.0.0):
+    - FBAEMKit (= 17.0.0)
+    - FBSDKCoreKit_Basics (= 17.0.0)
+  - FBSDKCoreKit_Basics (17.0.0)
+  - FBSDKLoginKit (17.0.0):
+    - FBSDKCoreKit (= 17.0.0)
+  - FBSDKShareKit (17.0.0):
+    - FBSDKCoreKit (= 17.0.0)
+  - Firebase/Analytics (8.11.0):
+    - Firebase/Core
+  - Firebase/Auth (8.11.0):
+    - Firebase/CoreOnly
+    - FirebaseAuth (~> 8.11.0)
+  - Firebase/Core (8.11.0):
+    - Firebase/CoreOnly
+    - FirebaseAnalytics (~> 8.11.0)
+  - Firebase/CoreOnly (8.11.0):
+    - FirebaseCore (= 8.11.0)
+  - Firebase/Crashlytics (8.11.0):
+    - Firebase/CoreOnly
+    - FirebaseCrashlytics (~> 8.11.0)
+  - Firebase/DynamicLinks (8.11.0):
+    - Firebase/CoreOnly
+    - FirebaseDynamicLinks (~> 8.11.0)
+  - FirebaseAnalytics (8.11.0):
+    - FirebaseAnalytics/AdIdSupport (= 8.11.0)
+    - FirebaseCore (~> 8.0)
+    - FirebaseInstallations (~> 8.0)
+    - GoogleUtilities/AppDelegateSwizzler (~> 7.7)
+    - GoogleUtilities/MethodSwizzler (~> 7.7)
+    - GoogleUtilities/Network (~> 7.7)
+    - "GoogleUtilities/NSData+zlib (~> 7.7)"
+    - nanopb (~> 2.30908.0)
+  - FirebaseAnalytics/AdIdSupport (8.11.0):
+    - FirebaseCore (~> 8.0)
+    - FirebaseInstallations (~> 8.0)
+    - GoogleAppMeasurement (= 8.11.0)
+    - GoogleUtilities/AppDelegateSwizzler (~> 7.7)
+    - GoogleUtilities/MethodSwizzler (~> 7.7)
+    - GoogleUtilities/Network (~> 7.7)
+    - "GoogleUtilities/NSData+zlib (~> 7.7)"
+    - nanopb (~> 2.30908.0)
+  - FirebaseAuth (8.11.0):
+    - FirebaseCore (~> 8.0)
+    - GoogleUtilities/AppDelegateSwizzler (~> 7.7)
+    - GoogleUtilities/Environment (~> 7.7)
+    - GTMSessionFetcher/Core (~> 1.5)
+  - FirebaseAuthUI (12.1.1):
+    - FirebaseAuth (~> 8.0)
+    - FirebaseCore
+  - FirebaseCore (8.11.0):
+    - FirebaseCoreDiagnostics (~> 8.0)
+    - GoogleUtilities/Environment (~> 7.7)
+    - GoogleUtilities/Logger (~> 7.7)
+  - FirebaseCoreDiagnostics (8.11.0):
+    - GoogleDataTransport (~> 9.1)
+    - GoogleUtilities/Environment (~> 7.7)
+    - GoogleUtilities/Logger (~> 7.7)
+    - nanopb (~> 2.30908.0)
+  - FirebaseCrashlytics (8.11.0):
+    - FirebaseCore (~> 8.0)
+    - FirebaseInstallations (~> 8.0)
+    - GoogleDataTransport (~> 9.1)
+    - GoogleUtilities/Environment (~> 7.7)
+    - nanopb (~> 2.30908.0)
+    - PromisesObjC (< 3.0, >= 1.2)
+  - FirebaseDynamicLinks (8.11.0):
+    - FirebaseCore (~> 8.0)
+  - FirebaseGoogleAuthUI (12.1.1):
+    - FirebaseAuth
+    - FirebaseAuthUI
+    - FirebaseCore
+    - GoogleSignIn (~> 6.0)
+  - FirebaseInstallations (8.11.0):
+    - FirebaseCore (~> 8.0)
+    - GoogleUtilities/Environment (~> 7.7)
+    - GoogleUtilities/UserDefaults (~> 7.7)
+    - PromisesObjC (< 3.0, >= 1.2)
+  - FirebaseMessaging (8.11.0):
+    - FirebaseCore (~> 8.0)
+    - FirebaseInstallations (~> 8.0)
+    - GoogleDataTransport (~> 9.1)
+    - GoogleUtilities/AppDelegateSwizzler (~> 7.7)
+    - GoogleUtilities/Environment (~> 7.7)
+    - GoogleUtilities/Reachability (~> 7.7)
+    - GoogleUtilities/UserDefaults (~> 7.7)
+    - nanopb (~> 2.30908.0)
+  - FirebasePhoneAuthUI (12.1.1):
+    - FirebaseAuth
+    - FirebaseAuthUI
+  - FirebaseUI/Auth (12.1.1):
+    - FirebaseAuthUI (~> 12.0)
+  - FirebaseUI/Google (12.1.1):
+    - FirebaseGoogleAuthUI (~> 12.0)
+  - FirebaseUI/Phone (12.1.1):
+    - FirebasePhoneAuthUI (~> 12.0)
+  - FLAnimatedImage (1.0.16)
+  - FlexiblePageControl (1.0.8)
+  - Google-Mobile-Ads-SDK (8.13.0):
+    - GoogleAppMeasurement (< 9.0, >= 7.0)
+    - GoogleUserMessagingPlatform (>= 1.1)
+  - GoogleAppMeasurement (8.11.0):
+    - GoogleAppMeasurement/AdIdSupport (= 8.11.0)
+    - GoogleUtilities/AppDelegateSwizzler (~> 7.7)
+    - GoogleUtilities/MethodSwizzler (~> 7.7)
+    - GoogleUtilities/Network (~> 7.7)
+    - "GoogleUtilities/NSData+zlib (~> 7.7)"
+    - nanopb (~> 2.30908.0)
+  - GoogleAppMeasurement/AdIdSupport (8.11.0):
+    - GoogleAppMeasurement/WithoutAdIdSupport (= 8.11.0)
+    - GoogleUtilities/AppDelegateSwizzler (~> 7.7)
+    - GoogleUtilities/MethodSwizzler (~> 7.7)
+    - GoogleUtilities/Network (~> 7.7)
+    - "GoogleUtilities/NSData+zlib (~> 7.7)"
+    - nanopb (~> 2.30908.0)
+  - GoogleAppMeasurement/WithoutAdIdSupport (8.11.0):
+    - GoogleUtilities/AppDelegateSwizzler (~> 7.7)
+    - GoogleUtilities/MethodSwizzler (~> 7.7)
+    - GoogleUtilities/Network (~> 7.7)
+    - "GoogleUtilities/NSData+zlib (~> 7.7)"
+    - nanopb (~> 2.30908.0)
+  - GoogleDataTransport (9.1.2):
+    - GoogleUtilities/Environment (~> 7.2)
+    - nanopb (~> 2.30908.0)
+    - PromisesObjC (< 3.0, >= 1.2)
+  - GoogleMaps (3.5.0):
+    - GoogleMaps/Maps (= 3.5.0)
+  - GoogleMaps/Base (3.5.0)
+  - GoogleMaps/Maps (3.5.0):
+    - GoogleMaps/Base
+  - GooglePlaces (3.5.0):
+    - GoogleMaps/Base (= 3.5.0)
+  - GoogleSignIn (6.1.0):
+    - AppAuth (~> 1.4)
+    - GTMAppAuth (~> 1.0)
+    - GTMSessionFetcher/Core (~> 1.1)
+  - GoogleUserMessagingPlatform (2.0.0)
+  - GoogleUtilities/AppDelegateSwizzler (7.7.0):
+    - GoogleUtilities/Environment
+    - GoogleUtilities/Logger
+    - GoogleUtilities/Network
+  - GoogleUtilities/Environment (7.7.0):
+    - PromisesObjC (< 3.0, >= 1.2)
+  - GoogleUtilities/Logger (7.7.0):
+    - GoogleUtilities/Environment
+  - GoogleUtilities/MethodSwizzler (7.7.0):
+    - GoogleUtilities/Logger
+  - GoogleUtilities/Network (7.7.0):
+    - GoogleUtilities/Logger
+    - "GoogleUtilities/NSData+zlib"
+    - GoogleUtilities/Reachability
+  - "GoogleUtilities/NSData+zlib (7.7.0)"
+  - GoogleUtilities/Reachability (7.7.0):
+    - GoogleUtilities/Logger
+  - GoogleUtilities/UserDefaults (7.7.0):
+    - GoogleUtilities/Logger
+  - GTMAppAuth (1.2.2):
+    - AppAuth/Core (~> 1.4)
+    - GTMSessionFetcher/Core (~> 1.5)
+  - GTMSessionFetcher/Core (1.7.0)
+  - IDMPhotoBrowser (1.11.3):
+    - DACircularProgress
+    - pop
+    - SDWebImage (= 4.0.0)
+  - IQKeyboardManager (6.5.9)
+  - KILabel (1.0.0)
+  - KOPopupView (0.1.0)
+  - MXPagerView (0.2.1)
+  - MXParallaxHeader (1.1.0)
+  - MXSegmentedControl (1.1.0)
+  - MXSegmentedPager (4.0.0):
+    - MXPagerView (~> 0.2)
+    - MXParallaxHeader (~> 1.0)
+    - MXSegmentedControl (~> 1.1)
+  - nanopb (2.30908.0):
+    - nanopb/decode (= 2.30908.0)
+    - nanopb/encode (= 2.30908.0)
+  - nanopb/decode (2.30908.0)
+  - nanopb/encode (2.30908.0)
+  - PayUIndia-Analytics (4.0.2):
+    - PayUIndia-NetworkReachability (~> 2.1)
+  - PayUIndia-AssetLibrary (4.0.1)
+  - PayUIndia-CardScanner (2.0.1)
+  - PayUIndia-CheckoutPro (8.2.2):
+    - PayUIndia-AssetLibrary (~> 4.0)
+    - PayUIndia-CardScanner (~> 2.0)
+    - PayUIndia-CheckoutProBase (~> 8.2)
+    - PayUIndia-CommonUI (~> 2.0)
+    - PayUIndia-CrashReporter (~> 4.0)
+    - PayUIndia-Custom-Browser (~> 11.0)
+    - PayUIndia-NativeOtpAssist (~> 4.0)
+    - PayUIndia-NetworkReachability (~> 2.0)
+    - PayUIndia-PayUParams (~> 6.1)
+    - PayUIndia-PG-SDK (~> 11.1)
+    - PayUIndia-UPICore (~> 10.1)
+  - PayUIndia-CheckoutProBase (8.4.0):
+    - PayUIndia-PayUParams (~> 6.3)
+  - PayUIndia-CommonUI (2.1.0):
+    - PayUIndia-Analytics (~> 4.0)
+    - PayUIndia-CrashReporter (~> 4.0)
+  - PayUIndia-CrashReporter (4.0.1)
+  - PayUIndia-Custom-Browser (11.1.0):
+    - PayUIndia-CommonUI (~> 2.1)
+  - PayUIndia-Logger (5.0.1)
+  - PayUIndia-NativeOtpAssist (4.1.0):
+    - PayUIndia-Analytics (~> 4.0)
+    - PayUIndia-CommonUI (~> 2.1)
+    - PayUIndia-CrashReporter (~> 4.0)
+    - PayUIndia-NetworkReachability (~> 2.1)
+    - PayUIndia-PayUParams (~> 6.3)
+  - PayUIndia-Networking (5.0.1):
+    - PayUIndia-Logger (~> 5.0)
+  - PayUIndia-NetworkReachability (2.1.1)
+  - PayUIndia-PayUParams (6.3.0)
+  - PayUIndia-PG-SDK (11.3.0):
+    - PayUIndia-CrashReporter (~> 4.0)
+    - PayUIndia-NetworkReachability (~> 2.1)
+    - PayUIndia-PayUParams (~> 6.3)
+  - PayUIndia-UPICore (10.3.0):
+    - PayUIndia-CommonUI (~> 2.1)
+    - PayUIndia-Networking (~> 5.0)
+    - PayUIndia-PayUParams (~> 6.3)
+  - pop (1.0.12)
+  - PromisesObjC (2.0.0)
+  - PureLayout (3.0.2)
+  - razorpay-pod (1.3.8)
+  - Reachability (3.7.6)
+  - SDWebImage (4.0.0):
+    - SDWebImage/Core (= 4.0.0)
+  - SDWebImage/Core (4.0.0)
+  - Socket.IO-Client-Swift (15.1.0):
+    - Starscream (~> 3.1)
+  - Starscream (3.1.1)
+  - TrueSDK (0.1.8)
+  - VerifyKit (0.6.1)
+  - YoutubePlayer-in-WKWebView (0.3.8)
+
+DEPENDENCIES:
+  - AHKNavigationController (~> 1.3)
+  - Braintree/PayPal
+  - BraintreeDropIn
+  - CTAssetsPickerController (~> 3.3.0)
+  - EZRatingView
+  - FBSDKCoreKit (= 17.0.0)
+  - FBSDKLoginKit (= 17.0.0)
+  - FBSDKShareKit (= 17.0.0)
+  - Firebase/Analytics
+  - Firebase/Auth
+  - Firebase/Crashlytics
+  - Firebase/DynamicLinks
+  - FirebaseCore
+  - FirebaseMessaging
+  - FirebaseUI/Auth
+  - FirebaseUI/Google
+  - FirebaseUI/Phone
+  - FLAnimatedImage (~> 1.0)
+  - FlexiblePageControl (= 1.0.8)
+  - Google-Mobile-Ads-SDK (= 8.13.0)
+  - GoogleMaps (= 3.5.0)
+  - GooglePlaces (= 3.5.0)
+  - IDMPhotoBrowser
+  - IQKeyboardManager
+  - KILabel (= 1.0.0)
+  - KOPopupView
+  - MXSegmentedPager (= 4.0.0)
+  - PayUIndia-CheckoutPro (= 8.2.2)
+  - razorpay-pod (= 1.3.8)
+  - Reachability
+  - Socket.IO-Client-Swift (= 15.1.0)
+  - TrueSDK
+  - VerifyKit (= 0.6.1)
+  - YoutubePlayer-in-WKWebView
+
+SPEC REPOS:
+  trunk:
+    - AHKNavigationController
+    - AppAuth
+    - Braintree
+    - BraintreeDropIn
+    - CTAssetsPickerController
+    - DACircularProgress
+    - EZRatingView
+    - FBAEMKit
+    - FBSDKCoreKit
+    - FBSDKCoreKit_Basics
+    - FBSDKLoginKit
+    - FBSDKShareKit
+    - Firebase
+    - FirebaseAnalytics
+    - FirebaseAuth
+    - FirebaseAuthUI
+    - FirebaseCore
+    - FirebaseCoreDiagnostics
+    - FirebaseCrashlytics
+    - FirebaseDynamicLinks
+    - FirebaseGoogleAuthUI
+    - FirebaseInstallations
+    - FirebaseMessaging
+    - FirebasePhoneAuthUI
+    - FirebaseUI
+    - FLAnimatedImage
+    - FlexiblePageControl
+    - Google-Mobile-Ads-SDK
+    - GoogleAppMeasurement
+    - GoogleDataTransport
+    - GoogleMaps
+    - GooglePlaces
+    - GoogleSignIn
+    - GoogleUserMessagingPlatform
+    - GoogleUtilities
+    - GTMAppAuth
+    - GTMSessionFetcher
+    - IDMPhotoBrowser
+    - IQKeyboardManager
+    - KILabel
+    - KOPopupView
+    - MXPagerView
+    - MXParallaxHeader
+    - MXSegmentedControl
+    - MXSegmentedPager
+    - nanopb
+    - PayUIndia-Analytics
+    - PayUIndia-AssetLibrary
+    - PayUIndia-CardScanner
+    - PayUIndia-CheckoutPro
+    - PayUIndia-CheckoutProBase
+    - PayUIndia-CommonUI
+    - PayUIndia-CrashReporter
+    - PayUIndia-Custom-Browser
+    - PayUIndia-Logger
+    - PayUIndia-NativeOtpAssist
+    - PayUIndia-Networking
+    - PayUIndia-NetworkReachability
+    - PayUIndia-PayUParams
+    - PayUIndia-PG-SDK
+    - PayUIndia-UPICore
+    - pop
+    - PromisesObjC
+    - PureLayout
+    - razorpay-pod
+    - Reachability
+    - SDWebImage
+    - Socket.IO-Client-Swift
+    - Starscream
+    - TrueSDK
+    - VerifyKit
+    - YoutubePlayer-in-WKWebView
+
+SPEC CHECKSUMS:
+  AHKNavigationController: 3b8d5177e1a9c6dde5d16964b97781dea88457bf
+  AppAuth: 31bcec809a638d7bd2f86ea8a52bd45f6e81e7c7
+  Braintree: 53d39d5349a6316dc455b03334e869f43d6b51bd
+  BraintreeDropIn: 20b95f7acc61871d8229b5de0e9edbcf713c9cc0
+  CTAssetsPickerController: b1d1d50ab87cf6b8b13531de5f4530482e7e53ed
+  DACircularProgress: 4dd437c0fc3da5161cb289e07ac449493d41db71
+  EZRatingView: 009292c2363600737b9ff856d652e3d12ff960f6
+  FBAEMKit: 31a20c2d8744d8c57d3a5b7ae4e27b4fdd819193
+  FBSDKCoreKit: dac911b656816f8d0b06e5fa4bac60e89505bb3b
+  FBSDKCoreKit_Basics: 92b7b7458d57091370b0b6cc197578874c3b4b16
+  FBSDKLoginKit: 5d5271ebfd1e39c6b071de8db5c4bd6255be3561
+  FBSDKShareKit: 09dbbe11cf43a4a831b92f064f974e9a01b4f8bc
+  Firebase: 44dd9724c84df18b486639e874f31436eaa9a20c
+  FirebaseAnalytics: 4e4b13031034e6561ed3bd1d47b6fdabbd6487c6
+  FirebaseAuth: d96d73aba85d192d7a7aa0b86dd6d7f8ec170b4b
+  FirebaseAuthUI: 71ad7db60f0e3eb34b790868163dde99fde6d989
+  FirebaseCore: 2f4f85b453cc8fea4bb2b37e370007d2bcafe3f0
+  FirebaseCoreDiagnostics: 64d9709d804a6c25bd77841371c1fcfd909d5601
+  FirebaseCrashlytics: 62268addefae79601057818156e8bc69d71fee41
+  FirebaseDynamicLinks: f506c83eb7eba0f9861f84cd6b65c38b3bd5ff6f
+  FirebaseGoogleAuthUI: 00f4a3ff878bb96ba5a04cb7752b08235a3dbd9e
+  FirebaseInstallations: 044eede8a049bce71c4541ee68d6e4364fcbe774
+  FirebaseMessaging: 02e248e8997f71fa8cc9d78e9d49ec1a701ba14a
+  FirebasePhoneAuthUI: bcd9026caa9a97a27a16cc3539eace8df829cf65
+  FirebaseUI: dc90cd9081a0c2dcb94413cfdac3f1b662205c42
+  FLAnimatedImage: 8f3e854ebf9680b71f0b6e700939687fc4d82b4b
+  FlexiblePageControl: 07f7765054f16b3f0bc3f14dfd95ab5f45817ea4
+  Google-Mobile-Ads-SDK: 05e5d68bb42a61b2e5bef336a52789785605aa22
+  GoogleAppMeasurement: aa3cb422fab2b05d2efac543a5720d1a85b9dea5
+  GoogleDataTransport: 629c20a4d363167143f30ea78320d5a7eb8bd940
+  GoogleMaps: 32ca02de09de357a10ac773f2c70f1986751392d
+  GooglePlaces: be6f19fe8aa6ff0b5bcccfa1b8805cc977ea1450
+  GoogleSignIn: c90b5bec45e780f54c6a8e1e3c182a86e3dda69d
+  GoogleUserMessagingPlatform: ab890ce5f6620f293a21b6bdd82e416a2c73aeca
+  GoogleUtilities: e0913149f6b0625b553d70dae12b49fc62914fd1
+  GTMAppAuth: ad5c2b70b9a8689e1a04033c9369c4915bfcbe89
+  GTMSessionFetcher: 43748f93435c2aa068b1cbe39655aaf600652e91
+  IDMPhotoBrowser: b96159fe4adb991a844068eb17dab9c0b7d7e51a
+  IQKeyboardManager: 241cc94ccabc9deb8f8bd7d12f00d73288d13ecc
+  KILabel: 84049969642d4ac1061ebe38ad4c0da37fed108b
+  KOPopupView: c69c0314b192f8a2a04896fa3af95e2d8af6b44f
+  MXPagerView: ede184b5191b2ed689ccf05a750a9978cce42414
+  MXParallaxHeader: de3c867e10ba46e8f6e20c8ee1f2a910372b3b94
+  MXSegmentedControl: f39e46199a52cbc03b1c845e150215119f2542f5
+  MXSegmentedPager: 527ee76513c96e6607eebe473fe49b7ab4971616
+  nanopb: a0ba3315591a9ae0a16a309ee504766e90db0c96
+  PayUIndia-Analytics: 90a4c1a9d3f7a79422a4f4b0c3d9f5a8362b89fb
+  PayUIndia-AssetLibrary: e40d7697c37aea55f184e29564e2f8b63a63b472
+  PayUIndia-CardScanner: c62d78a8f512658c31cc3d6ecb09455ac92489ca
+  PayUIndia-CheckoutPro: 5c475a04f039f878d338f8a680ffab5e9f5aa2d5
+  PayUIndia-CheckoutProBase: 066a3281bcd338727db0722a0adffbf1c377cc05
+  PayUIndia-CommonUI: cbe8922f82d068b9a3557d6161cfbb9f435f8097
+  PayUIndia-CrashReporter: 37ee5e6103a7d6bc427e5460b3b2ce4ce0e9677b
+  PayUIndia-Custom-Browser: 39a98d8f202a98bc815c3202a008da7875f5d83f
+  PayUIndia-Logger: 50866e18a275b0726ed59afaea67b6529ab42774
+  PayUIndia-NativeOtpAssist: d92aa3982c53b8ed36b3b6812f32f79953adfa4e
+  PayUIndia-Networking: 0709588fd96b6b42c1398d07471cf87ef2c0db71
+  PayUIndia-NetworkReachability: 581c04b9ea3a8aaa78faef179ad819759942f381
+  PayUIndia-PayUParams: 018d8101e7909a21dfeb31bd4a094122822696c1
+  PayUIndia-PG-SDK: 4a193e91ee21d175901787d826e9d33b8a26d151
+  PayUIndia-UPICore: 08c47a37da9e2338c81fe7d91a582272f9ce4684
+  pop: d582054913807fd11fd50bfe6a539d91c7e1a55a
+  PromisesObjC: 68159ce6952d93e17b2dfe273b8c40907db5ba58
+  PureLayout: 4d550abe49a94f24c2808b9b95db9131685fe4cd
+  razorpay-pod: c7064a37dd15fbc0e5f26776314c9a8842df1269
+  Reachability: fd0ecd23705e2599e4cceeb943222ae02296cbc6
+  SDWebImage: 76a6348bdc74eb5a55dd08a091ef298e56b55e41
+  Socket.IO-Client-Swift: 7cb44c0ffb86e158cee32d0642d30ec5fdcf8f61
+  Starscream: 4bb2f9942274833f7b4d296a55504dcfc7edb7b0
+  TrueSDK: 6845b0387144212913ec8fd851f4a57998c1ea21
+  VerifyKit: 215b30d42d08e592cbc02dfd508b752639c5c025
+  YoutubePlayer-in-WKWebView: 4fca3b4f6f09940077bfbae7bddb771f2b43aacd
+
+PODFILE CHECKSUM: a3f54c2459bbddfaee4b8eda61e51a071f1bbeca
+
+COCOAPODS: 1.16.2

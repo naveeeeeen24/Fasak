@@ -1,0 +1,848 @@
+//
+//  selectShipping.m
+//  HSJoysale
+//
+//  Created by HiatsoftMac1 on 01/10/16.
+//  Copyright © 2016 Hitasoft. All rights reserved.
+//
+
+#import "selectShipping.h"
+#import "AddEditAddress.h"
+#import "CheckoutPage.h"
+@interface selectShipping ()
+#define opwhitecolor [UIColor colorWithRed:255.0/255.0 green:255.0/255.0 blue:255.0/255.0 alpha:0.9]
+
+@end
+
+@implementation selectShipping
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    //Initialization
+    delegate = (AppDelegate*)[[UIApplication sharedApplication]delegate];
+    showAddressArray = [[NSMutableArray alloc] initWithCapacity:0];
+    showdefaultAddressArray = [[NSMutableArray alloc] initWithCapacity:0];
+    NSLog(@"delegate.buynowArray:%@",delegate.buynowArray);
+    NSLog(@"delegate.buynowArray:%@",[[delegate.buynowArray objectAtIndex:0] objectForKey:@"item"]);
+    NSLog(@"delegate.buynowArray:%@",[[[delegate.buynowArray objectAtIndex:0] objectForKey:@"item"] objectForKey:@"id"]);
+    
+    statusBarView = [UIView new];
+    [statusBarView setFrame:CGRectMake(0, -64, delegate.windowWidth, 20)];
+    if(is_iPhoneX)
+    {
+        [statusBarView setFrame:CGRectMake(0, -145, delegate.windowWidth, 44)];
+
+    }
+    [statusBarView setBackgroundColor:AppThemeColor];
+    [self.view addSubview:statusBarView];
+
+    //Properties
+    [mainView setBackgroundColor:BackGroundColor];
+    [mainView setFrame:CGRectMake(0, 0, delegate.windowWidth, delegate.windowHeight-64)];
+    [addressTableView setFrame:CGRectMake(0, 0, delegate.windowWidth, mainView.frame.size.height-56)];
+    [addressTableView setBackgroundColor:BackGroundClearColor];
+    addEditFlag=NO;
+    [addAddressBtn setTitle:[delegate.languageDict objectForKey:@"addaddress"] forState:UIControlStateNormal];
+    [addAddressBtn.titleLabel setFont:ButtonFont];
+    [addAddressBtn.layer setCornerRadius:3];
+    [addAddressBtn.layer setMasksToBounds:YES];
+    [addAddressBtn setBackgroundColor:AppThemeColor];
+    [addAddressBtn setTitleColor:[UIColor blackColor] forState:UIControlStateNormal];
+
+    //Function call
+    [self barButtonFunction];
+    //    [self loadLocalData];
+    [self loadingIndicator];
+    [self performSelectorOnMainThread:@selector(startLoading) withObject:nil waitUntilDone:YES];
+    if (is_iPhoneX) {
+        footerView.frame = CGRectMake(0, delegate.windowHeight-160, delegate.windowWidth, 80);
+        addAddressBtn.frame = CGRectMake(10, 10, delegate.windowWidth-20, 40);
+
+        [mainView addSubview:footerView];
+    }
+    [self noItemFindFunction];
+    [self apigetShippingAddress:apiusername api_password:apipassword user_id:[[NSUserDefaults standardUserDefaults]objectForKey:@"USERID"] item_id:@""];
+}
+- (UIStatusBarStyle)preferredStatusBarStyle
+{
+    
+    return UIStatusBarStyleLightContent;
+}
+-(void)viewWillAppear:(BOOL)animated{
+    if ([delegate connectedToNetwork] == NO)
+    {
+        [delegate networkError];
+    }else{
+    [self setNeedsStatusBarAppearanceUpdate];
+    morePopupEnabled = false;
+
+    [self viewAppearance];
+    if(addEditFlag){
+        addEditFlag=NO;
+        [self performSelectorOnMainThread:@selector(startLoading) withObject:nil waitUntilDone:YES];
+        [self apigetShippingAddress:apiusername api_password:apipassword user_id:[[NSUserDefaults standardUserDefaults]objectForKey:@"USERID"] item_id:@""];
+    }
+    [addressTableView reloadData];
+
+    [super viewWillAppear:YES];
+    }
+}
+#pragma mark - for backNavigation
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer
+{
+    return YES;
+}
+#pragma mark - appearance
+
+- (void) viewAppearance
+{
+    [self.tabBarController.tabBar setHidden:YES];
+    [self.navigationController setNavigationBarHidden:NO];
+    [delegate.tabViewControllerObj.tabBarController hideNewTabBar];
+    [self.view setFrame:CGRectMake(0,0,delegate.windowWidth,delegate.windowHeight+100)];
+}
+
+#pragma mark - barButtonFunctions
+-(void) barButtonFunction
+{
+    UIView * leftNaviNaviButtonView = [[UIView alloc] initWithFrame:CGRectMake(0, 0,delegate.windowWidth, 44)];
+    [leftNaviNaviButtonView setBackgroundColor:AppThemeColor];
+    UIBarButtonItem * negativeSpacer = [[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFixedSpace target:nil action:nil]autorelease];
+    self.navigationController.view.backgroundColor = AppThemeColor;
+
+    if (isAboveiOSVersion7)
+    {
+        negativeSpacer.width = -20;
+    }
+    else
+    {
+        negativeSpacer.width = -16;
+    }
+    UIButton *backBtn = [UIButton buttonWithType:UIButtonTypeCustom];
+    [backBtn setBackgroundColor:[UIColor clearColor]];
+    [backBtn setTag:1000];
+    [backBtn setFrame:CGRectMake(0+[HSUtility adjustablePadding],2,45,40)];
+    backBtn.imageEdgeInsets = UIEdgeInsetsMake(8, 0, 8, 0);
+    [backBtn setImage:[UIImage imageNamed:@"back_btnitem.png"] forState:UIControlStateNormal];
+    [backBtn.imageView setContentMode:UIViewContentModeScaleAspectFit];
+    [backBtn addTarget:self action:@selector(backBtnTapped) forControlEvents:UIControlEventTouchUpInside];
+    [leftNaviNaviButtonView addSubview:backBtn];
+    
+    
+    UILabel * titleLabel = [[[UILabel alloc]init]autorelease];
+    [titleLabel setText:[delegate.languageDict objectForKey:@"my_address"]];
+    [titleLabel setTextColor:whitecolor];
+    [titleLabel setFont:[UIFont fontWithName:appFontRegular size:delegate.titleSize]];
+    [titleLabel setFrame:CGRectMake(50+[HSUtility adjustablePadding],7,delegate.windowWidth-100,30)];
+    [leftNaviNaviButtonView addSubview:titleLabel];
+    [titleLabel setTextAlignment:NSTextAlignmentCenter];
+    
+    [self.navigationItem setLeftBarButtonItems:[NSArray arrayWithObjects:negativeSpacer,[[[UIBarButtonItem alloc] initWithCustomView:leftNaviNaviButtonView]autorelease], nil]];
+    [leftNaviNaviButtonView release];
+}
+
+#pragma mark goto previous page
+
+-(void)backBtnTapped
+{
+    [self.navigationController popViewControllerAnimated:YES];
+}
+#pragma mark - Loading Progresswheel Initialize
+
+-(void) loadingIndicator
+{
+    _multiColorLoader=[[BLMultiColorLoader alloc]init];
+    _multiColorLoader.lineWidth = 4.0;
+    _multiColorLoader.colorArray = [NSArray arrayWithObjects:JoysaleColor, nil];
+    [_multiColorLoader setFrame:CGRectMake((delegate.windowWidth-15)/2, (delegate.windowHeight-150)/2, 30, 30)];
+    [_multiColorLoader setHidden:YES];
+    [_multiColorLoader stopAnimation];
+    [self.view addSubview:_multiColorLoader];
+}
+
+-(void) startLoading
+{
+    [_multiColorLoader setHidden:NO];
+    [_multiColorLoader startAnimation];
+    [delegate.window setUserInteractionEnabled:NO];
+}
+
+-(void) stopLoading
+{
+    [delegate.window setUserInteractionEnabled:YES];
+    [_multiColorLoader setHidden:YES];
+    [_multiColorLoader stopAnimation];
+}
+
+#pragma mark - If no data in parsing it show alert
+
+-(void) noItemFindFunction
+{
+    loadingErrorViewBG = [[UIView alloc]init];
+    loadingErrorViewBG.frame = CGRectMake(0, 100, delegate.windowWidth, delegate.windowHeight-200);
+    [loadingErrorViewBG setBackgroundColor:[UIColor clearColor]];
+    [loadingErrorViewBG setHidden:YES];
+    
+    UIImageView *loadingErrorImageView = [[UIImageView alloc]init];
+    loadingErrorImageView.frame = CGRectMake(delegate.windowWidth/2-100, (loadingErrorViewBG.frame.size.height/2-105), 200, 150);
+    [loadingErrorImageView setBackgroundColor:[UIColor clearColor]];
+    [loadingErrorImageView setContentMode:UIViewContentModeScaleAspectFit];
+    [loadingErrorImageView setImage:[UIImage imageNamed:@"noItemImg.png"]];
+    [loadingErrorViewBG addSubview:loadingErrorImageView];
+    
+    UILabel * sorryTextLabel = [[[UILabel alloc]init]autorelease];
+    [sorryTextLabel setText:[delegate.languageDict objectForKey:@"sorry"]];
+    [sorryTextLabel setTextColor:NoItemFindColor];
+    [sorryTextLabel setFont:[UIFont fontWithName:appFontBold size:16]];
+    [loadingErrorViewBG addSubview:sorryTextLabel];
+    sorryTextLabel.frame = CGRectMake(delegate.windowWidth/2-100,loadingErrorImageView.frame.size.height+loadingErrorImageView.frame.origin.y, 200,30);
+    [sorryTextLabel setTextAlignment:NSTextAlignmentCenter];
+    
+    UILabel * noItemFindLabel = [[[UILabel alloc]init]autorelease];
+    [noItemFindLabel setText:@"you have not added any shipping address yet"];
+    [noItemFindLabel setTextColor:NoItemFindColor];
+    [noItemFindLabel setFont:[UIFont fontWithName:appFontBold size:16]];
+    [loadingErrorViewBG addSubview:noItemFindLabel];
+    noItemFindLabel.frame = CGRectMake(delegate.windowWidth/2-125,sorryTextLabel.frame.size.height+sorryTextLabel.frame.origin.y,250,30);
+    [noItemFindLabel setTextAlignment:NSTextAlignmentCenter];
+    [addressTableView addSubview:loadingErrorViewBG];
+}
+
+
+#pragma mark  show and hide noitemfound
+
+-(void)checkIfhavsData
+{
+    if ([showAddressArray count] == 0 && [showdefaultAddressArray count]==0)
+    {
+        _isFirst = TRUE;
+
+        [loadingErrorViewBG setHidden:NO];
+        [addressTableView setHidden:NO];
+        [addressTableView setBackgroundColor:[UIColor clearColor]];
+    }
+    else
+    {
+        _isFirst = FALSE;
+
+        [loadingErrorViewBG setHidden:YES];
+        [addressTableView setHidden:NO];
+    }
+}
+
+#pragma mark - Data parsing
+
+//Load local data
+- (void) loadLocalData{
+    NSString *filePath = [[NSBundle mainBundle] pathForResource:@"address" ofType:@"json"];
+    NSData *jsonData = [NSData dataWithContentsOfFile:filePath];
+    NSMutableDictionary *dict = [NSJSONSerialization JSONObjectWithData:jsonData options:kNilOptions error:nil];
+    NSLog(@"dict:%@",dict);
+    NSLog(@"dict:%@",[dict objectForKey:@"status"]);
+    [showAddressArray removeAllObjects];
+    [showdefaultAddressArray removeAllObjects];
+    
+    if ([[[dict objectForKey:@"status"] uppercaseString] isEqualToString:@"TRUE"])
+    {
+        dict = [delegate.defensiveClassObj addressParsing:[NSJSONSerialization JSONObjectWithData:jsonData options:kNilOptions error:nil]];
+        NSLog(@"dict:%@",dict);
+    }else if([[dict objectForKey:@"status"]isEqualToString:@"error"]){
+        [HSUtility adminDisable];
+    }
+    
+    
+    if([[[dict objectForKey:@"status"] uppercaseString] isEqualToString:@"TRUE"]){
+        for(int i=0;i<[[dict objectForKey:@"address"] count];i++){
+            if([[[[[dict objectForKey:@"address"] objectAtIndex:i] objectForKey:@"default"] uppercaseString] isEqualToString:@"TRUE"]){
+                [showdefaultAddressArray addObject:[[dict objectForKey:@"address"] objectAtIndex:i]];
+            }else{
+                [showAddressArray addObject:[[dict objectForKey:@"address"] objectAtIndex:i]];
+            }
+        }
+        NSLog(@"showdefaultAddressArray:%@",showdefaultAddressArray);
+        NSLog(@"showAddressArray:%@",showAddressArray);
+        [addressTableView reloadData];
+    }
+}
+
+
+
+
+-(void) redirecttoCheckout:(NSString*)frompage {
+    pagefrom=frompage;
+}
+
+#pragma mark - TableViewDataSource
+-(NSInteger)numberOfSectionsInTableView:(UITableView *)tableView
+{
+    return 2;
+}
+
+- (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath{
+    
+    NSMutableArray * tempArray ;
+    if(indexPath.section==0){
+        tempArray = [showdefaultAddressArray mutableCopy];
+    }else{
+        tempArray = [showAddressArray mutableCopy];
+    }
+    NSLog(@"tempArray - %ld :%@ ",(long)indexPath.section,[[tempArray objectAtIndex:indexPath.row] objectForKey:@"country"]);
+    
+    CGSize nicknameLblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"nickname"] font:[UIFont fontWithName:appFontBold size:delegate.titleSize] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    CGSize fullnameLblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"name"] font:[UIFont fontWithName:appFontRegular size:delegate.normalText] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    CGSize address1LblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"address1"] font:[UIFont fontWithName:appFontRegular size:delegate.normalText] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    CGSize address2LblSuggestedSize;
+    if([[[tempArray objectAtIndex:indexPath.row] objectForKey:@"address2"] length]!=0){
+        address2LblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize: [[tempArray objectAtIndex:indexPath.row] objectForKey:@"address2"] font:[UIFont fontWithName:appFontRegular size:delegate.normalText] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    }else{
+        address2LblSuggestedSize = CGSizeMake(0, 0);
+    }
+    CGSize cityLblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"city"] font:[UIFont fontWithName:appFontRegular size:delegate.normalText] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    CGSize stateLblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"state"] font:[UIFont fontWithName:appFontRegular size:delegate.normalText] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    CGSize countryLblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"country"] font:[UIFont fontWithName:appFontRegular size:delegate.normalText] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    CGSize phonenoLblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"phone"] font:[UIFont fontWithName:appFontRegular size:delegate.normalText] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    
+    
+    CGFloat height =  nicknameLblSuggestedSize.height
+    + fullnameLblSuggestedSize.height
+    + address1LblSuggestedSize.height
+    + address2LblSuggestedSize.height
+    + cityLblSuggestedSize.height
+    + stateLblSuggestedSize.height
+    + countryLblSuggestedSize.height
+    + phonenoLblSuggestedSize.height+70;
+    if([[[tempArray objectAtIndex:indexPath.row] objectForKey:@"address2"] length]!=0){
+        return height+5;
+    }else{
+        return height;
+    }
+    
+}
+
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
+{
+    if(section==0){
+        return  [showdefaultAddressArray count];
+    }else if(section==1){
+        return [showAddressArray count];
+    }
+    return 0;
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    static NSString *cellIdentifier = @"cellIdentifier";
+    
+    UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:cellIdentifier];
+    
+    if (cell == nil)
+    {
+        cell = [[[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault
+                                       reuseIdentifier:cellIdentifier] autorelease];
+    }
+    
+    [[cell.contentView subviews] makeObjectsPerformSelector:@selector(removeFromSuperview)];
+    [cell setSelectionStyle:UITableViewCellSelectionStyleNone];
+    
+    UIView * contentView = [[[UIView alloc] init] autorelease];
+    [contentView setBackgroundColor:whitecolor];
+    
+    UIButton * moreBtn = [UIButton buttonWithType:UIButtonTypeCustom];
+    [moreBtn setFrame:CGRectMake(delegate.windowWidth-45,20,40,40)];
+    moreBtn.imageEdgeInsets = UIEdgeInsetsMake(10, 15, 10, 5);
+
+    [moreBtn setTag:1+indexPath.row+(indexPath.section*100)];
+    [moreBtn addTarget:self action:@selector(MoreBtnPopupNew:) forControlEvents:UIControlEventTouchUpInside];
+    [moreBtn setImage:[UIImage imageNamed:@"option_black.png"] forState:UIControlStateNormal];
+    [moreBtn.imageView setContentMode:UIViewContentModeScaleAspectFit];
+    [contentView addSubview:moreBtn];
+    
+    UILabel * nicknameLbl = [[[UILabel alloc]init]autorelease];
+    nicknameLbl.backgroundColor = clearcolor;
+    [nicknameLbl setFont:[UIFont fontWithName:appFontBold size:delegate.titleSize]];
+    nicknameLbl.lineBreakMode = NSLineBreakByWordWrapping;
+    nicknameLbl.numberOfLines = 0;
+    [nicknameLbl setTextColor:AppTextColor];
+    [contentView addSubview:nicknameLbl];
+    
+    UILabel * fullnameLbl = [[[UILabel alloc]init]autorelease];
+    fullnameLbl.backgroundColor = clearcolor;
+    [fullnameLbl setFont:[UIFont fontWithName:appFontRegular size:delegate.normalText]];
+    fullnameLbl.lineBreakMode = NSLineBreakByWordWrapping;
+    fullnameLbl.numberOfLines = 0;
+    [fullnameLbl setTextColor:filterHeadercolor];
+    [contentView addSubview:fullnameLbl];
+    
+    UILabel * address1Lbl = [[[UILabel alloc]init]autorelease];
+    address1Lbl.backgroundColor = clearcolor;
+    [address1Lbl setFont:[UIFont fontWithName:appFontRegular size:delegate.normalText]];
+    address1Lbl.lineBreakMode = NSLineBreakByWordWrapping;
+    address1Lbl.numberOfLines = 0;
+    [address1Lbl setTextColor:filterHeadercolor];
+    [contentView addSubview:address1Lbl];
+    
+    UILabel * address2Lbl = [[[UILabel alloc]init]autorelease];
+    address2Lbl.backgroundColor = clearcolor;
+    [address2Lbl setFont:[UIFont fontWithName:appFontRegular size:delegate.normalText]];
+    address2Lbl.lineBreakMode = NSLineBreakByWordWrapping;
+    address2Lbl.numberOfLines = 0;
+    [address2Lbl setTextColor:filterHeadercolor];
+    [contentView addSubview:address2Lbl];
+    
+    UILabel * cityLbl = [[[UILabel alloc]init]autorelease];
+    cityLbl.backgroundColor = clearcolor;
+    [cityLbl setFont:[UIFont fontWithName:appFontRegular size:delegate.normalText]];
+    cityLbl.lineBreakMode = NSLineBreakByWordWrapping;
+    cityLbl.numberOfLines = 0;
+    [cityLbl setTextColor:filterHeadercolor];
+    [contentView addSubview:cityLbl];
+    
+    UILabel * stateLbl = [[[UILabel alloc]init]autorelease];
+    stateLbl.backgroundColor = clearcolor;
+    [stateLbl setFont:[UIFont fontWithName:appFontRegular size:delegate.normalText]];
+    stateLbl.lineBreakMode = NSLineBreakByWordWrapping;
+    stateLbl.numberOfLines = 0;
+    [stateLbl setTextColor:filterHeadercolor];
+    [contentView addSubview:stateLbl];
+    
+    UILabel * countryLbl = [[[UILabel alloc]init]autorelease];
+    countryLbl.backgroundColor = clearcolor;
+    [countryLbl setFont:[UIFont fontWithName:appFontRegular size:delegate.normalText]];
+    countryLbl.lineBreakMode = NSLineBreakByWordWrapping;
+    countryLbl.numberOfLines = 0;
+    [countryLbl setTextColor:filterHeadercolor];
+    [contentView addSubview:countryLbl];
+    
+    UILabel * phonenoLbl = [[[UILabel alloc]init]autorelease];
+    phonenoLbl.backgroundColor = clearcolor;
+    [phonenoLbl setFont:[UIFont fontWithName:appFontRegular size:delegate.normalText]];
+    phonenoLbl.lineBreakMode = NSLineBreakByWordWrapping;
+    phonenoLbl.numberOfLines = 0;
+    [phonenoLbl setTextColor:filterHeadercolor];
+    [contentView addSubview:phonenoLbl];
+    
+    NSMutableArray * tempArray ;
+    if(indexPath.section==0){
+        tempArray = [showdefaultAddressArray mutableCopy];
+    }else{
+        tempArray = [showAddressArray mutableCopy];
+    }
+    [nicknameLbl setText:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"nickname"]];
+    [fullnameLbl setText:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"name"]];
+    [address1Lbl setText:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"address1"]];
+    [address2Lbl setText:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"address2"]];
+    [cityLbl setText:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"city"]];
+    [stateLbl setText:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"state"]];
+    [countryLbl setText:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"country"]];
+    [phonenoLbl setText:[[tempArray objectAtIndex:indexPath.row] objectForKey:@"phone"]];
+    
+    CGSize nicknameLblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize:nicknameLbl.text font:[UIFont fontWithName:appFontBold size:delegate.titleSize] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    CGSize fullnameLblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize:fullnameLbl.text font:[UIFont fontWithName:appFontRegular size:delegate.normalText] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    CGSize address1LblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize:address1Lbl.text font:[UIFont fontWithName:appFontRegular size:delegate.normalText] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    CGSize address2LblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize: address2Lbl.text font:[UIFont fontWithName:appFontRegular size:delegate.normalText] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    CGSize cityLblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize:cityLbl.text font:[UIFont fontWithName:appFontRegular size:delegate.normalText] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    CGSize stateLblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize:stateLbl.text font:[UIFont fontWithName:appFontRegular size:delegate.normalText] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    CGSize countryLblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize:countryLbl.text font:[UIFont fontWithName:appFontRegular size:delegate.normalText] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    CGSize phonenoLblSuggestedSize = [delegate.sizeMakeClass lableSuggetionSize:phonenoLbl.text font:[UIFont fontWithName:appFontRegular size:delegate.normalText] lableWidth:delegate.windowWidth-50 lableHeight:FLT_MAX];
+    
+    [nicknameLbl setFrame:CGRectMake(10,10,delegate.windowWidth-50,nicknameLblSuggestedSize.height+5)];
+    [fullnameLbl setFrame:CGRectMake(10,nicknameLbl.frame.origin.y+nicknameLbl.frame.size.height+2,delegate.windowWidth-50,fullnameLblSuggestedSize.height+5)];
+    [address1Lbl setFrame:CGRectMake(10,fullnameLbl.frame.origin.y+fullnameLbl.frame.size.height+2,delegate.windowWidth-50,address1LblSuggestedSize.height+5)];
+    if(address2Lbl.text.length!=0){
+        [address2Lbl setFrame:CGRectMake(10,address1Lbl.frame.origin.y+address1Lbl.frame.size.height+2,delegate.windowWidth-50,address2LblSuggestedSize.height+5)];
+    }else{
+        [address2Lbl setFrame:CGRectMake(10,address1Lbl.frame.origin.y+address1Lbl.frame.size.height+2,delegate.windowWidth-50,0)];
+    }
+    [cityLbl setFrame:CGRectMake(10,address2Lbl.frame.origin.y+address2Lbl.frame.size.height+2,delegate.windowWidth-50,cityLblSuggestedSize.height+5)];
+    [stateLbl setFrame:CGRectMake(10,cityLbl.frame.origin.y+cityLbl.frame.size.height+2,delegate.windowWidth-50,stateLblSuggestedSize.height+5)];
+    [countryLbl setFrame:CGRectMake(10,stateLbl.frame.origin.y+stateLbl.frame.size.height+2,delegate.windowWidth-50,countryLblSuggestedSize.height+5)];
+    [phonenoLbl setFrame:CGRectMake(10,countryLbl.frame.origin.y+countryLbl.frame.size.height+2,delegate.windowWidth-50,phonenoLblSuggestedSize.height+5)];
+    if([delegate.languageSelected isEqualToString:@"Arabic"]){
+        [nicknameLbl setTextAlignment:NSTextAlignmentRight];
+        [fullnameLbl setTextAlignment:NSTextAlignmentRight];
+        [address1Lbl setTextAlignment:NSTextAlignmentRight];
+        [address2Lbl setTextAlignment:NSTextAlignmentRight];
+        [cityLbl setTextAlignment:NSTextAlignmentRight];
+        [stateLbl setTextAlignment:NSTextAlignmentRight];
+        [countryLbl setTextAlignment:NSTextAlignmentRight];
+        [phonenoLbl setTextAlignment:NSTextAlignmentRight];
+        [moreBtn setFrame:CGRectMake(0,20,40,40)];
+        moreBtn.imageEdgeInsets = UIEdgeInsetsMake(10, 5, 10, 15);
+        
+        [nicknameLbl setFrame:CGRectMake(40,10,delegate.windowWidth-50,nicknameLblSuggestedSize.height+5)];
+        [fullnameLbl setFrame:CGRectMake(40,nicknameLbl.frame.origin.y+nicknameLbl.frame.size.height+2,delegate.windowWidth-50,fullnameLblSuggestedSize.height+5)];
+        [address1Lbl setFrame:CGRectMake(40,fullnameLbl.frame.origin.y+fullnameLbl.frame.size.height+2,delegate.windowWidth-50,address1LblSuggestedSize.height+5)];
+        if(address2Lbl.text.length!=0){
+            [address2Lbl setFrame:CGRectMake(40,address1Lbl.frame.origin.y+address1Lbl.frame.size.height+2,delegate.windowWidth-50,address2LblSuggestedSize.height+5)];
+        }else{
+            [address2Lbl setFrame:CGRectMake(40,address1Lbl.frame.origin.y+address1Lbl.frame.size.height+2,delegate.windowWidth-50,0)];
+        }
+        [cityLbl setFrame:CGRectMake(40,address2Lbl.frame.origin.y+address2Lbl.frame.size.height+2,delegate.windowWidth-50,cityLblSuggestedSize.height+5)];
+        [stateLbl setFrame:CGRectMake(40,cityLbl.frame.origin.y+cityLbl.frame.size.height+2,delegate.windowWidth-50,stateLblSuggestedSize.height+5)];
+        [countryLbl setFrame:CGRectMake(40,stateLbl.frame.origin.y+stateLbl.frame.size.height+2,delegate.windowWidth-50,countryLblSuggestedSize.height+5)];
+        [phonenoLbl setFrame:CGRectMake(40,countryLbl.frame.origin.y+countryLbl.frame.size.height+2,delegate.windowWidth-50,phonenoLblSuggestedSize.height+5)];
+    }
+    [contentView setFrame:CGRectMake(0, 0, delegate.windowWidth, phonenoLbl.frame.origin.y+phonenoLbl.frame.size.height+3)];
+
+    [cell.contentView addSubview:contentView];
+    [cell.contentView setBackgroundColor:clearcolor];
+    [cell setBackgroundColor:clearcolor];
+    return cell;
+}
+
+
+#pragma mark TableViewDelegate
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    if(indexPath.section==0){
+    [[delegate.buynowArray objectAtIndex:0] setObject:[showdefaultAddressArray objectAtIndex:indexPath.row] forKey:@"address"];
+    }else{
+        [[delegate.buynowArray objectAtIndex:0] setObject:[showAddressArray objectAtIndex:indexPath.row] forKey:@"address"];
+    }
+    if([pagefrom isEqualToString:@"checkout"]){
+        [self.navigationController popViewControllerAnimated:YES];
+    }else{
+        
+    CheckoutPage * checkoutPageObj = [[CheckoutPage alloc]initWithNibName:@"CheckoutPage" bundle:nil];
+    [self.navigationController pushViewController:checkoutPageObj animated:YES];
+    [checkoutPageObj release];
+    }
+}
+
+-(UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section
+{
+    UIView * view = [[[UIView alloc]init]autorelease];
+    [view setFrame:CGRectMake(0,0,320,0)];
+    
+    [view setBackgroundColor:whitecolor];
+    UILabel * headerLabel = [[[UILabel alloc]init]autorelease];
+    headerLabel.backgroundColor = whitecolor;
+    [headerLabel setFont:[UIFont fontWithName:appFontRegular size:delegate.smallText]];
+    [headerLabel setFrame:CGRectMake(10,0,delegate.windowWidth-20,30)];
+    [headerLabel setTextColor:filterHeadercolor];
+    if(section==0){
+        [view setFrame:CGRectMake(0,0,delegate.windowWidth,30)];
+        [headerLabel setText:[[delegate.languageDict objectForKey:@"default"] uppercaseString]];
+        [view addSubview:headerLabel];
+    }
+    if([delegate.languageSelected isEqualToString:@"Arabic"]){
+        [headerLabel setTextAlignment:NSTextAlignmentRight];
+    }
+    return view;
+}
+
+-(CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section
+{
+    if(section==0){
+        if([showdefaultAddressArray count]!=0)
+            return 30;
+        else
+            return 0;
+    }else{
+        return 0;
+    }
+}
+
+
+-(void) MoreBtnPopupNew:(id)sender
+{
+    if (!morePopupEnabled) {
+        morePopupEnabled = true;
+        
+        int section = (int)[sender tag]/100;
+        
+        UIAlertController *actionSheet = [UIAlertController alertControllerWithTitle:nil message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+        
+        [actionSheet addAction:[UIAlertAction actionWithTitle:[delegate.languageDict objectForKey:@"cancel"] style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
+            // Cancel button tappped.
+            morePopupEnabled = false;
+            [self dismissViewControllerAnimated:YES completion:^{
+            }];
+        }]];
+        [actionSheet addAction:[UIAlertAction actionWithTitle:[delegate.languageDict objectForKey:@"Edit"] style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            [self performSelectorOnMainThread:@selector(editAddress:) withObject:sender waitUntilDone:YES];
+            [self.view endEditing:YES];
+        }]];
+        
+        
+        if(section==0){
+        }else{
+            
+            [actionSheet addAction:[UIAlertAction actionWithTitle:[delegate.languageDict objectForKey:@"remove"] style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+                [self performSelectorOnMainThread:@selector(deleteAddress:) withObject:sender waitUntilDone:YES];
+                [self.view endEditing:YES];
+            }]];
+            
+            [actionSheet addAction:[UIAlertAction actionWithTitle:[delegate.languageDict objectForKey:@"markdefault"] style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+                [self performSelectorOnMainThread:@selector(defaultAddress:) withObject:sender waitUntilDone:YES];
+                [self.view endEditing:YES];
+            }]];
+        }
+        [self presentViewController:actionSheet animated:YES completion:nil];
+        
+    }
+    
+}
+#pragma mark - popup
+-(void) MoreBtnPopup:(id)sender
+{
+
+    int section = (int)[sender tag]/100;
+    int index =((int)[sender tag] - (section*100))-1;
+    
+    NSLog(@"section:%d",section);
+    NSLog(@"index:%d",index);
+    
+    MoreViewPopup = [[[UIView alloc] init] autorelease];
+    [MoreViewPopup setFrame:CGRectMake(0, 0, delegate.windowWidth, delegate.windowHeight)];
+    [MoreViewPopup setBackgroundColor:[UIColor colorWithRed:0/255.0f green:0/255.0f blue:0/255.0f alpha:0.2f]];
+    
+    self.popup = [KOPopupView popupView];
+    [self.popup.handleView addSubview:MoreViewPopup];
+    MoreViewPopup.center = CGPointMake(self.popup.handleView.frame.size.width/2.0,
+                                       self.popup.handleView.frame.size.height/2.0);
+    
+    UIButton * closepopupBtn = [[[UIButton alloc] init] autorelease];
+    [closepopupBtn setFrame:CGRectMake(0, 0, delegate.windowWidth, delegate.windowHeight)];
+    [closepopupBtn addTarget:self action:@selector(closePopup) forControlEvents:UIControlEventTouchUpInside];
+    [MoreViewPopup addSubview:closepopupBtn];
+    
+    UIButton * editBtn = [[[UIButton alloc] init] autorelease];
+    [editBtn setFrame:CGRectMake(10, delegate.windowHeight-150, delegate.windowWidth-20, 60)];
+    [editBtn setTitleColor:headercolor forState:UIControlStateNormal];
+    [editBtn setBackgroundColor:opwhitecolor];
+    [editBtn setTitle:[delegate.languageDict objectForKey:@"Edit"] forState:UIControlStateNormal];
+    [editBtn setTag:(int)[sender tag]];
+    [editBtn addTarget:self action:@selector(editAddress:) forControlEvents:UIControlEventTouchUpInside];
+    [editBtn.titleLabel setFont:[UIFont fontWithName:appFontRegular size:20]];
+    [editBtn.layer setCornerRadius:2];
+    [editBtn.layer setMasksToBounds:YES];
+    [MoreViewPopup addSubview:editBtn];
+    
+    UIButton * cancelBtn = [[[UIButton alloc] init] autorelease];
+    [cancelBtn setFrame:CGRectMake(10, delegate.windowHeight-80, delegate.windowWidth-20, 60)];
+    [cancelBtn addTarget:self action:@selector(closePopup) forControlEvents:UIControlEventTouchUpInside];
+    [cancelBtn setBackgroundColor:AppThemeColor];
+    [cancelBtn setTitle:[delegate.languageDict objectForKey:@"cancel"] forState:UIControlStateNormal];
+    [cancelBtn setTitleColor:[UIColor blackColor] forState:UIControlStateNormal];
+    [cancelBtn.titleLabel setFont:[UIFont fontWithName:appFontRegular size:20]];
+    [cancelBtn.layer setCornerRadius:2];
+    [cancelBtn.layer setMasksToBounds:YES];
+    [MoreViewPopup addSubview:cancelBtn];
+    [self.popup show];
+    
+}
+
+-(void)closePopup
+{
+    morePopupEnabled = false;
+    [self.popup hideAnimated:TRUE];
+}
+
+-(void) ShowMorePopup{
+    [self.popup show];
+}
+
+#pragma mark - moreFunction
+
+-(void)editAddress:(id)sender{
+    [self closePopup];
+    addEditFlag=YES;
+    int section = (int)[sender tag]/100;
+    int index =((int)[sender tag] - (section*100))-1;
+    NSString * shippingID;
+    NSLog(@"editAddress section:%d",section);
+    NSLog(@"editAddress index:%d",index);
+    AddEditAddress * addeditAddressObj = [[AddEditAddress alloc]initWithNibName:@"AddEditAddress" bundle:nil];
+    addeditAddressObj.isFirst = _isFirst;
+    
+    if(section==0){
+        NSLog(@"showdefaultAddressArray:%@",[[showdefaultAddressArray objectAtIndex:index] objectForKey:@"shippingid"]);
+        shippingID = [[showdefaultAddressArray objectAtIndex:index] objectForKey:@"shippingid"];
+        [addeditAddressObj loadaddressValues:[showdefaultAddressArray objectAtIndex:index] type:@"edit"  buynow:@"YES"];
+        
+    }else{
+        NSLog(@"showdefaultAddressArray:%@",[[showAddressArray objectAtIndex:index] objectForKey:@"shippingid"]);
+        shippingID = [[showAddressArray objectAtIndex:index] objectForKey:@"shippingid"];
+        [addeditAddressObj loadaddressValues:[showAddressArray objectAtIndex:index] type:@"edit" buynow:@"YES"];
+        
+    }
+    [self.navigationController pushViewController:addeditAddressObj animated:YES];
+    [addeditAddressObj release];
+    //    [self addShipping:apiusername api_password:apipassword user_id:[[NSUserDefaults standardUserDefaults]objectForKey:@"USERID"] full_name:@"demo" nick_name:@"USER" country_id:@"100" country_name:@"India" state:@"Tamilnadu" address1:@"ad one edit" address2:@"ad two" city:@"city" zip_code:@"2934023" phone_no:@"9238492834" defaultaddress:@"0" shipping_id:shippingID];
+    
+}
+-(void)deleteAddress:(id)sender{
+    int section = (int)[sender tag]/100;
+    int index =((int)[sender tag] - (section*100))-1;
+    NSString * shippingID;
+    NSLog(@"defaultAddress section:%d",section);
+    NSLog(@"defaultAddress index:%d",index);
+    if(section==0){
+        NSLog(@"showdefaultAddressArray:%@",[[showdefaultAddressArray objectAtIndex:index] objectForKey:@"shippingid"]);
+        shippingID = [[showdefaultAddressArray objectAtIndex:index] objectForKey:@"shippingid"];
+    }else{
+        NSLog(@"showdefaultAddressArray:%@",[[showAddressArray objectAtIndex:index] objectForKey:@"shippingid"]);
+        shippingID = [[showAddressArray objectAtIndex:index] objectForKey:@"shippingid"];
+    }
+    [self removeshipping:apiusername api_password:apipassword user_id:[[NSUserDefaults standardUserDefaults]objectForKey:@"USERID"] shipping_id:shippingID];
+}
+-(void)defaultAddress:(id)sender{
+    int section = (int)[sender tag]/100;
+    int index =((int)[sender tag] - (section*100))-1;
+    NSString * shippingID;
+    NSLog(@"defaultAddress section:%d",section);
+    NSLog(@"defaultAddress index:%d",index);
+    if(section==0){
+        NSLog(@"showdefaultAddressArray:%@",[[showdefaultAddressArray objectAtIndex:index] objectForKey:@"shippingid"]);
+        shippingID = [[showdefaultAddressArray objectAtIndex:index] objectForKey:@"shippingid"];
+    }else{
+        NSLog(@"showdefaultAddressArray:%@",[[showAddressArray objectAtIndex:index] objectForKey:@"shippingid"]);
+        shippingID = [[showAddressArray objectAtIndex:index] objectForKey:@"shippingid"];
+    }
+    [self setdefaultshipping:apiusername api_password:apipassword user_id:[[NSUserDefaults standardUserDefaults]objectForKey:@"USERID"] shipping_id:shippingID];
+}
+
+#pragma mark - sendRequest
+
+#pragma mark getdatas
+
+-(void) apigetShippingAddress:(NSString *)api_username api_password:(NSString *)api_password user_id:(NSString *)user_id item_id:(NSString *)item_id
+{
+    NSLog(@"api_username :%@ api_password :%@  user_id :%@  item_id :%@  ",api_username ,api_password ,user_id ,item_id );
+    //[proxy getShippingAddress:api_username :api_password :user_id :[[[delegate.buynowArray objectAtIndex:0] objectForKey:@"item"] objectForKey:@"id"]];
+    
+    {
+        NSMutableURLRequest *urlRequest = [[NSMutableURLRequest alloc]init];
+        NSString *urlString = [NSString stringWithFormat:@"%@getShippingAddress",restSiteURL];
+        NSURL *url = [NSURL URLWithString:urlString];
+        NSString *userUpdate =[NSString stringWithFormat:@"%@&user_id=%@&item_id=%@",restAuth,user_id,[[[delegate.buynowArray objectAtIndex:0] objectForKey:@"item"] objectForKey:@"id"]];
+        
+        //create the Method "GET" or "POST"
+        [urlRequest setHTTPMethod:@"POST"];
+        [urlRequest setURL:url];
+        //Convert the String to Data
+        NSData *data1 = [userUpdate dataUsingEncoding:NSUTF8StringEncoding];
+        
+        //Apply the data to the body
+        [urlRequest setHTTPBody:data1];
+        
+        NSURLSession *session = [NSURLSession sharedSession];
+        NSURLSessionDataTask *dataTask = [session dataTaskWithRequest:urlRequest completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+            if(data!=nil){
+                NSError *parseError = nil;
+                NSDictionary *responseDictionary = [NSJSONSerialization JSONObjectWithData:data options:0 error:&parseError];
+                if ([[responseDictionary objectForKey:@"status"]isEqualToString:@"true"])
+                {
+                    dispatch_async(dispatch_get_main_queue(),
+                                   ^{
+                                       NSMutableDictionary *dict = [[NSMutableDictionary alloc]init];
+                                       [dict addEntriesFromDictionary:responseDictionary];
+                        [showdefaultAddressArray removeAllObjects];
+                        [showAddressArray removeAllObjects];
+                        if ([[[dict objectForKey:@"status"]uppercaseString]isEqualToString:@"TRUE"])
+                        {
+                            dict = [delegate.defensiveClassObj addressParsing:dict];
+                        }
+                        if([[[dict objectForKey:@"status"] uppercaseString] isEqualToString:@"TRUE"]){
+                            for(int i=0;i<[[dict objectForKey:@"result"] count];i++){
+                                if([[[[dict objectForKey:@"result"] objectAtIndex:i] objectForKey:@"defaultshipping"] intValue]==1){
+                                    [showdefaultAddressArray addObject:[[dict objectForKey:@"result"] objectAtIndex:i]];
+                                }else{
+                                    [showAddressArray addObject:[[dict objectForKey:@"result"] objectAtIndex:i]];
+                                }
+                            }
+                            [self closePopup];
+                            [addressTableView reloadData];
+                            [self performSelectorOnMainThread:@selector(stopLoading) withObject:nil waitUntilDone:YES];
+
+                        }
+                        });
+                    
+                }else if([[responseDictionary objectForKey:@"status"]isEqualToString:@"error"]){
+//                    [HSUtility adminDisable];
+                    if ([responseDictionary objectForKey:@"deleted_user"] != nil) {
+                                       BOOL deleted_user = [responseDictionary objectForKey:@"deleted_user"];
+                                        if (deleted_user) {
+                                            [HSUtility DeletedAccount];
+                                        }
+                                        
+                                    }else{
+                                        [HSUtility adminDisable];
+                                    }
+                }
+            }
+        }];
+        [dataTask resume];
+    }
+}
+-(void)setdefaultshipping:(NSString *)api_username api_password:(NSString *)api_password user_id:(NSString *)user_id shipping_id:(NSString *)shipping_id {
+    //[proxy setdefaultshipping:api_username :api_password :user_id :shipping_id];
+    
+}
+-(void)removeshipping:(NSString *)api_username api_password:(NSString *)api_password user_id:(NSString *)user_id shipping_id:(NSString *)shipping_id
+{
+    //[proxy removeshipping:api_username :api_password :user_id :shipping_id];
+    {
+        NSMutableURLRequest *urlRequest = [[NSMutableURLRequest alloc]init];
+        NSString *urlString = [NSString stringWithFormat:@"%@removeshipping",restSiteURL];
+        NSURL *url = [NSURL URLWithString:urlString];
+        NSString *userUpdate =[NSString stringWithFormat:@"%@&user_id=%@&shipping_id=%@",restAuth,user_id,shipping_id];
+        
+        //create the Method "GET" or "POST"
+        [urlRequest setHTTPMethod:@"POST"];
+        [urlRequest setURL:url];
+        //Convert the String to Data
+        NSData *data1 = [userUpdate dataUsingEncoding:NSUTF8StringEncoding];
+        
+        //Apply the data to the body
+        [urlRequest setHTTPBody:data1];
+        
+        NSURLSession *session = [NSURLSession sharedSession];
+        NSURLSessionDataTask *dataTask = [session dataTaskWithRequest:urlRequest completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+            if(data!=nil){
+                NSError *parseError = nil;
+                NSDictionary *responseDictionary = [NSJSONSerialization JSONObjectWithData:data options:0 error:&parseError];
+                if ([[responseDictionary objectForKey:@"status"]isEqualToString:@"true"])
+                {
+                    dispatch_async(dispatch_get_main_queue(), ^{
+                            [self apigetShippingAddress:apiusername api_password:apipassword user_id:[[NSUserDefaults standardUserDefaults]objectForKey:@"USERID"] item_id:@""];
+                    });
+                }else if([[responseDictionary objectForKey:@"status"]isEqualToString:@"error"]){
+                    [HSUtility adminDisable];
+                }
+            }
+        }];
+        [dataTask resume];
+    }
+    
+}
+
+
+
+
+
+- (IBAction)newaddressBtnTapped:(id)sender {
+    addEditFlag=YES;
+    AddEditAddress * addeditAddressObj = [[AddEditAddress alloc]initWithNibName:@"AddEditAddress" bundle:nil];
+    NSMutableArray * newaddress = [[NSMutableArray alloc] init];
+    addeditAddressObj.isFirst = _isFirst;
+
+    [addeditAddressObj loadaddressValues:newaddress type:@"new"   buynow:@"YES"];
+    [self.navigationController pushViewController:addeditAddressObj animated:YES];
+    [addeditAddressObj release];
+}
+
+#pragma mark - MemoryWarning and dealloc
+
+- (void)didReceiveMemoryWarning {
+    [super didReceiveMemoryWarning];
+    // Dispose of any resources that can be recreated.
+}
+
+- (void)dealloc {
+    [mainView release];
+    [addressTableView release];
+    [super dealloc];
+}
+@end
